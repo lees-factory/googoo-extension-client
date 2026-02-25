@@ -1,0 +1,60 @@
+{
+	"extName": { "message": "구매대행 도구" },
+	"extDescription": { "message": "구매대행 주문 관리 & 수익 계산 도구" },
+
+	"appTitle": { "message": "구매대행 도구" },
+	"appSubtitle": { "message": "주문 관리 & 수익 계산" },
+	"appTabOrders": { "message": "주문 매칭" },
+	"appTabCalculator": { "message": "수익 계산" },
+
+	"ordersStoreLabel": { "message": "쇼핑몰 주문번호" },
+	"ordersStorePlaceholder": { "message": "예: KR20260220001" },
+	"ordersSupplierLabel": { "message": "공급처 주문번호" },
+	"ordersSupplierPlaceholder": { "message": "예: AE8402618375930" },
+	"ordersSave": { "message": "저장" },
+	"ordersSearchPlaceholder": { "message": "주문번호 검색" },
+	"ordersNoResults": { "message": "검색 결과가 없습니다" },
+	"ordersNoOrders": { "message": "저장된 주문이 없습니다" },
+	"ordersStoreBadge": { "message": "쇼핑몰" },
+	"ordersSupplierBadge": { "message": "공급처" },
+	"ordersCopy": { "message": "복사" },
+	"ordersDelete": { "message": "삭제" },
+	"ordersStoreCopied": { "message": "쇼핑몰 번호 복사됨" },
+	"ordersSupplierCopied": { "message": "공급처 번호 복사됨" },
+	"ordersTimestampLabel": { "message": "등록일시" },
+
+	"profitProductCost": { "message": "상품 원가 (¥)" },
+	"profitShippingCost": { "message": "배송비 (¥)" },
+	"profitExchangeRate": { "message": "환율 (¥→₩)" },
+	"profitPlatformFee": { "message": "플랫폼 수수료 (%)" },
+	"profitSellingPrice": { "message": "판매가 (₩)" },
+	"profitTotalCost": { "message": "총 원가" },
+	"profitNetProfit": { "message": "순이익" },
+	"profitLoss": { "message": "손실" },
+	"profitProfitMargin": { "message": "수익률" },
+	"profitRealtimeHint": { "message": "💡 모든 계산은 실시간으로 업데이트됩니다" },
+
+	"settingsTitle": { "message": "설정" },
+	"settingsSubtitle": { "message": "기본 설정 및 데이터 관리" },
+	"settingsSectionGeneral": { "message": "기본 설정" },
+	"settingsExchangeRateLabel": { "message": "기본 환율 (¥ → ₩)" },
+	"settingsExchangeRateHint": { "message": "수익 계산 시 기본으로 사용될 환율입니다" },
+	"settingsPlatformFeeLabel": { "message": "기본 플랫폼 수수료 (%)" },
+	"settingsPlatformFeeHint": { "message": "쿠팡, 네이버 스마트스토어 등의 기본 수수료율" },
+	"settingsSaveButton": { "message": "설정 저장" },
+	"settingsSectionData": { "message": "데이터 관리" },
+	"settingsExportCsv": { "message": "주문 데이터 내보내기 (CSV)" },
+	"settingsImportCsv": { "message": "주문 데이터 가져오기 (CSV)" },
+	"settingsCsvHintBold": { "message": "CSV 형식:" },
+	"settingsCsvHintText": {
+		"message": " 첫 줄은 헤더(쇼핑몰 주문번호, 공급처 주문번호)이며, 이후 각 줄마다 주문 데이터가 쉼표로 구분되어야 합니다."
+	},
+	"settingsToastSaved": { "message": "설정이 저장되었습니다" },
+	"settingsToastNoOrders": { "message": "내보낼 주문이 없습니다" },
+	"settingsToastExported": { "message": "CSV 파일이 다운로드되었습니다" },
+	"settingsToastImported": {
+		"message": "$1개 주문을 가져왔습니다",
+		"placeholders": { "count": { "content": "$1", "example": "5" } }
+	},
+	"settingsToastImportError": { "message": "CSV 파일을 읽는 중 오류가 발생했습니다" }
+}

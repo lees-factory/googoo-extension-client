@@ -1,0 +1,1 @@
+{"version":3,"file":"background.js","sources":["../src/background/index.ts"],"sourcesContent":["/**\n * Service worker (MV3) — 백그라운드에서 실행\n */\nchrome.runtime.onInstalled.addListener(() => {\n  console.log('[Googoo] Extension installed.');\n});\n"],"names":[],"mappings":"AAGA,OAAO,QAAQ,YAAY,YAAY,IAAM,CAC3C,QAAQ,IAAI,+BAA+B,CAC7C,CAAC"}

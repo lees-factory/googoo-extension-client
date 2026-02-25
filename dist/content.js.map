@@ -1,0 +1,1 @@
+{"version":3,"file":"content.js","sources":["../src/content/index.ts"],"sourcesContent":["/**\n * Content script — 확장이 주입되는 페이지에서 실행됨\n */\nfunction main() {\n  console.log('[Googoo] Content script loaded.');\n}\n\nmain();\n"],"names":["main"],"mappings":"yBAGA,SAASA,GAAO,CACd,QAAQ,IAAI,iCAAiC,CAC/C,CAEAA,EAAA"}

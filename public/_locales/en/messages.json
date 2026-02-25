@@ -1,0 +1,60 @@
+{
+	"extName": { "message": "Sourcing Assistant" },
+	"extDescription": { "message": "Order management & profit calculator for resellers" },
+
+	"appTitle": { "message": "Sourcing Assistant" },
+	"appSubtitle": { "message": "Order Management & Profit Calculator" },
+	"appTabOrders": { "message": "Order Match" },
+	"appTabCalculator": { "message": "Calculator" },
+
+	"ordersStoreLabel": { "message": "Store Order #" },
+	"ordersStorePlaceholder": { "message": "e.g. KR20260220001" },
+	"ordersSupplierLabel": { "message": "Supplier Order #" },
+	"ordersSupplierPlaceholder": { "message": "e.g. AE8402618375930" },
+	"ordersSave": { "message": "Save" },
+	"ordersSearchPlaceholder": { "message": "Search order number" },
+	"ordersNoResults": { "message": "No results found" },
+	"ordersNoOrders": { "message": "No saved orders" },
+	"ordersStoreBadge": { "message": "Store" },
+	"ordersSupplierBadge": { "message": "Supplier" },
+	"ordersCopy": { "message": "Copy" },
+	"ordersDelete": { "message": "Delete" },
+	"ordersStoreCopied": { "message": "Store number copied" },
+	"ordersSupplierCopied": { "message": "Supplier number copied" },
+	"ordersTimestampLabel": { "message": "Date" },
+
+	"profitProductCost": { "message": "Product Cost (¥)" },
+	"profitShippingCost": { "message": "Shipping Cost (¥)" },
+	"profitExchangeRate": { "message": "Exchange Rate (¥→₩)" },
+	"profitPlatformFee": { "message": "Platform Fee (%)" },
+	"profitSellingPrice": { "message": "Selling Price (₩)" },
+	"profitTotalCost": { "message": "Total Cost" },
+	"profitNetProfit": { "message": "Net Profit" },
+	"profitLoss": { "message": "loss" },
+	"profitProfitMargin": { "message": "Profit Margin" },
+	"profitRealtimeHint": { "message": "💡 All calculations update in real time" },
+
+	"settingsTitle": { "message": "Settings" },
+	"settingsSubtitle": { "message": "General settings & data management" },
+	"settingsSectionGeneral": { "message": "General" },
+	"settingsExchangeRateLabel": { "message": "Default Exchange Rate (¥ → ₩)" },
+	"settingsExchangeRateHint": { "message": "Default rate used in profit calculations" },
+	"settingsPlatformFeeLabel": { "message": "Default Platform Fee (%)" },
+	"settingsPlatformFeeHint": { "message": "Default fee rate for Coupang, Naver, etc." },
+	"settingsSaveButton": { "message": "Save Settings" },
+	"settingsSectionData": { "message": "Data Management" },
+	"settingsExportCsv": { "message": "Export Orders (CSV)" },
+	"settingsImportCsv": { "message": "Import Orders (CSV)" },
+	"settingsCsvHintBold": { "message": "CSV format:" },
+	"settingsCsvHintText": {
+		"message": " First row is header (Store Order #, Supplier Order #), followed by comma-separated data rows."
+	},
+	"settingsToastSaved": { "message": "Settings saved" },
+	"settingsToastNoOrders": { "message": "No orders to export" },
+	"settingsToastExported": { "message": "CSV downloaded" },
+	"settingsToastImported": {
+		"message": "$1 orders imported",
+		"placeholders": { "count": { "content": "$1", "example": "5" } }
+	},
+	"settingsToastImportError": { "message": "Error reading CSV file" }
+}
