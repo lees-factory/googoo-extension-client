@@ -1,4 +1,4 @@
-import type { Order } from '../models/order.types';
+import type { Order } from './order.types';
 
 export function filterOrders(orders: Order[], query: string): Order[] {
 	if (!query) return orders;

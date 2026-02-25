@@ -3,7 +3,7 @@
 	import EmptyState from './EmptyState.svelte';
 	import { showToast } from '@/lib/toast/index.svelte';
 	import { t } from '@/lib/i18n/index';
-	import type { Order } from '../models/order.types';
+	import type { Order } from './order.types';
 
 	let { orders, onDelete }: { orders: Order[]; onDelete: (id: string) => void } = $props();
 

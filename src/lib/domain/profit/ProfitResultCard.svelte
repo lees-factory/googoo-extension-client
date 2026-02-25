@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { TrendingUp, TrendingDown } from 'lucide-svelte';
 	import { t } from '@/lib/i18n/index';
-	import { formatKRW, formatPercent } from '../tools/currency-formatter';
+	import { formatKRW, formatPercent } from './currency-formatter';
 
 	let {
 		totalCost,

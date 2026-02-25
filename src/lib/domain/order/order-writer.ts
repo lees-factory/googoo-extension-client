@@ -1,5 +1,5 @@
 import { setJSON, STORAGE_KEYS } from '@/lib/api/storage.api';
-import type { Order } from '../models/order.types';
+import type { Order } from './order.types';
 
 export function saveOrders(orders: Order[]): void {
 	setJSON(STORAGE_KEYS.ORDERS, orders);

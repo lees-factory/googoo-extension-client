@@ -1,6 +1,6 @@
 import { getItem, setItem, STORAGE_KEYS } from '@/lib/api/storage.api';
-import { calculateProfit } from '../tools/profit-calculator';
-import type { ProfitInput, ProfitResult, ProfitSettings } from '../models/profit.types';
+import { calculateProfit } from './profit-calculator';
+import type { ProfitInput, ProfitResult, ProfitSettings } from './profit.types';
 
 export function loadSettings(): ProfitSettings {
 	return {

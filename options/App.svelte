@@ -4,8 +4,8 @@
 	import Toast from '@/lib/components/Toast.svelte';
 	import { showToast } from '@/lib/toast/index.svelte';
 	import { t } from '@/lib/i18n/index';
-	import { OrderService } from '@/lib/features/order';
-	import { ProfitService } from '@/lib/features/profit';
+	import { OrderService } from '@/lib/domain/order';
+	import { ProfitService } from '@/lib/domain/profit';
 
 	let exchangeRate = $state('1430');
 	let platformFee = $state('10');

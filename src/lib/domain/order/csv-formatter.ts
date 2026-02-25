@@ -1,5 +1,5 @@
 import { t } from '@/lib/i18n/index';
-import type { Order } from '../models/order.types';
+import type { Order } from './order.types';
 
 export function ordersToCSV(orders: Order[]): string {
 	const header = [t('ordersStoreLabel'), t('ordersSupplierLabel'), t('ordersTimestampLabel')].join(

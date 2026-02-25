@@ -1,4 +1,4 @@
-import type { ProfitInput, ProfitResult } from '../models/profit.types';
+import type { ProfitInput, ProfitResult } from './profit.types';
 
 export function calculateProfit(input: ProfitInput): ProfitResult {
 	const totalCost = (input.productCost + input.shippingCost) * input.exchangeRate;

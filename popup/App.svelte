@@ -5,9 +5,9 @@
 	import SegmentedTabs from '@/lib/components/SegmentedTabs.svelte';
 	import Toast from '@/lib/components/Toast.svelte';
 	import { t } from '@/lib/i18n/index';
-	import { OrderService, MatchForm, MatchList } from '@/lib/features/order';
-	import { ProfitService, ProfitForm, ProfitResultCard } from '@/lib/features/profit';
-	import type { Order } from '@/lib/features/order';
+	import { OrderService, MatchForm, MatchList } from '@/lib/domain/order';
+	import { ProfitService, ProfitForm, ProfitResultCard } from '@/lib/domain/profit';
+	import type { Order } from '@/lib/domain/order';
 
 	// ── 탭 ───────────────────────────────────────────────
 	let activeTab = $state<'orders' | 'calculator'>('orders');
