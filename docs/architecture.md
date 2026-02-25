@@ -82,26 +82,58 @@ import { tokenReader } from '$lib/domain/auth/token-reader';
 ### 레이어 구조
 
 ```
-┌─────────────────────────────────────────────────┐
-│  Presentation Layer                             │
-│  외부와 맞닿는 영역: 페이지 진입점,                │
-│  요청/응답 처리, 외부 변화에 민감한 영역             │
-├─────────────────────────────────────────────────┤
-│  Business Layer (*-service.ts)                  │
-│  비즈니스 흐름을 중계하는 영역                      │
-│  구현 기술이나 구현 로직을 모르는 상태로 유지          │
-│  로직이 많아지면 상위 레이어를 더 쌓아올린다           │
-├─────────────────────────────────────────────────┤
-│  Implement Layer (*-reader, *-writer, ... .ts)  │
-│  상세 구현 로직을 가진 도구들                        │
-│  재사용성이 높은 핵심 레이어                         │
-│  reader, validator, writer, formatter 등          │
-├─────────────────────────────────────────────────┤
-│  Data Access Layer (api/)                       │
-│  외부 자원에 접근하는 기능 제공                      │
-│  기술 의존성을 격리하여 순수한 인터페이스 제공          │
-└─────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────┐
+│  Presentation Layer (views/)                │
+│  외부와 맞닿는 영역: 페이지 진입점                      │
+│  사용자 이벤트 수신, 데이터 변환, UI 렌더링              │
+│  ≈ 백엔드의 Controller + Request DTO + Response DTO    │
+├──────────────────────────────────────────────────────┤
+│  Business Layer (*-service.ts)                       │
+│  비즈니스 흐름을 중계하는 영역                           │
+│  Svelte($state, $effect)를 모르고, Storage 기술을 모름  │
+│  로직이 많아지면 상위 레이어를 더 쌓아올린다               │
+├──────────────────────────────────────────────────────┤
+│  Implement Layer (*-reader, *-writer, ... .ts)        │
+│  상세 구현 로직을 가진 도구들                            │
+│  재사용성이 높은 핵심 레이어                              │
+│  reader, validator, writer, formatter 등               │
+├──────────────────────────────────────────────────────┤
+│  Data Access Layer (storage/, clients/)               │
+│  외부 자원에 접근하는 기능 제공                           │
+│  기술 의존성을 격리하여 순수한 인터페이스 제공              │
+└──────────────────────────────────────────────────────┘
 ```
+
+### Presentation Layer: 백엔드 Controller와 같은 역할
+
+백엔드의 `core-api` 모듈(Controller + Request DTO + Response DTO)이 하는 일을
+프론트엔드에서는 **페이지 컴포넌트**(`views/popup/App.svelte`, `views/options/App.svelte`)가 한다.
+
+```
+백엔드 Controller                    프론트엔드 Page Component
+──────────────────────────          ──────────────────────────
+HTTP 요청을 받는다                    사용자 이벤트를 받는다
+Request DTO로 변환                   $state → 도메인 입력으로 변환
+Service에 위임                       Service에 위임
+Response DTO로 변환                  결과를 props로 전달
+HTTP 응답을 반환                     UI를 렌더링
+```
+
+**Service가 모르는 것들** (= 레이어 격리):
+
+```
+order-service.ts 가 모르는 것:
+  ❌ Svelte ($state, $effect, $derived)  ← Presentation 기술
+  ❌ localStorage, chrome.storage        ← Storage 기술
+  ❌ DOM, 이벤트, 컴포넌트                ← UI 기술
+
+order-service.ts 가 아는 것:
+  ✅ 도메인 타입 (Order)
+  ✅ 도구들 (reader, writer, finder)
+  ✅ 비즈니스 흐름
+```
+
+**DTO가 별도 클래스로 없는 이유**: Svelte의 `$state`와 컴포넌트 `props`가 Request/Response DTO 역할을 대신한다. 별도 클래스가 아닐 뿐, 외부 형태 ↔ 내부 형태 변환은 동일하게 일어난다.
 
 ### 레이어는 폴더가 아니라 네이밍으로 구분한다
 
@@ -155,13 +187,22 @@ import { tokenReader } from '$lib/domain/auth/token-reader';
 
 ### 프론트엔드에서의 모듈화
 
-- `api/` 모듈은 HTTP 기술(fetch, axios, chrome.storage 등)을 격리한다.
+- `storage/` 모듈은 저장소 기술(localStorage, fetch/axios 등)을 격리한다.
   - 도구 파일들은 데이터가 어떤 기술로 저장/조회되는지 모른다.
-  - `api/`의 내부 구현이 바뀌어도 도구 파일들은 수정하지 않는다.
+  - `storage/`의 내부 구현이 바뀌어도 도구 파일들은 수정하지 않는다.
 
 - `domain/` 각 디렉토리는 독립된 개념 패키지로 동작한다.
   - 외부에는 `index.ts`를 통해서만 공개한다.
   - 내부 도구 파일들은 은닉한다.
+
+### components/(공유) vs toast/, i18n/(횡단 기능) 구분 기준
+
+| 구분 | 성격 | 판단 기준 | 예시 |
+|---|---|---|---|
+| `components/` ≈ `core-enum` | 공유 값/UI | 상태 없음, 순수, props만 받아서 표시 | EmptyState, Header |
+| `toast/`, `i18n/` ≈ `support/` | 횡단 기능 | 전역 상태나 동작을 가짐 | showToast (타이머+상태), t (번역) |
+
+백엔드에서 `core-enum`의 `InsuranceStatus.java`는 값만 정의하고, `support/mailer/SmtpEmailSender.java`는 이메일 발송이라는 동작을 수행하는 것과 같다.
 
 ### 중요: 모듈 ≠ 레이어 ≠ 개념
 
@@ -172,18 +213,24 @@ import { tokenReader } from '$lib/domain/auth/token-reader';
 | **개념** | 비즈니스 도메인의 추상적 단위 | 주문, 수익, 인증 |
 | **격벽** | 개념 간의 경계와 접근 통제 | index.ts의 export |
 | **레이어** | 코드의 책임 깊이 분리 (네이밍으로 구분) | -service, -reader, -writer |
-| **모듈** | 기술 의존성 격리 단위 | api/, domain/order/ |
+| **모듈** | 기술 의존성 격리 단위 | storage/, clients/, domain/order/ |
 
 ---
 
 ## 4. 폴더 구조
 
 ```
+views/                                   # [Presentation 모듈] ≈ core-api
+├── popup/                               #   팝업 진입점
+│   ├── App.svelte                       #   ≈ Controller + DTO
+│   ├── main.ts                          #   엔트리포인트
+│   └── index.html
+├── options/                             #   옵션 페이지 진입점
+│   ├── App.svelte
+│   ├── main.ts
+│   └── index.html
+│
 src/
-├── popup/                               # [Presentation Layer]
-│   └── App.svelte                       # 팝업 진입점
-├── options/                             # [Presentation Layer]
-│   └── App.svelte                       # 옵션 페이지 진입점
 ├── background/                          # 백그라운드 스크립트
 │   └── index.ts
 ├── content/                             # 콘텐츠 스크립트
@@ -204,7 +251,6 @@ src/
 │   │   │   ├── order.types.ts           #   도메인 모델
 │   │   │   ├── MatchForm.svelte         #   이 개념 전용 컴포넌트
 │   │   │   ├── MatchList.svelte         #   이 개념 전용 컴포넌트
-│   │   │   ├── EmptyState.svelte        #   이 개념 전용 컴포넌트
 │   │   │   └── index.ts                 #   격벽의 문 (공개 인터페이스)
 │   │   │
 │   │   └── profit/                      # ── 격벽: 수익 계산 ──
@@ -216,19 +262,31 @@ src/
 │   │       ├── ProfitResultCard.svelte  #   이 개념 전용 컴포넌트
 │   │       └── index.ts                 #   격벽의 문
 │   │
-│   ├── api/                             # [Data Access Layer]
-│   │   │                                # 기술 의존성 격리
-│   │   └── storage.api.ts               # chrome.storage 등 기술 격리
+│   ├── storage/                          # [Data Access Layer] ≈ storage/db-core
+│   │   │                                # 우리 데이터 접근, 저장소 기술 격리
+│   │   └── local-storage.ts             # localStorage/chrome.storage 기술 격리
+│   │                                    # 추후 백엔드 서버가 있으면:
+│   │                                    #   client.ts (fetch/axios 래핑)
+│   │                                    #   order.repository.ts (주문 API)
 │   │
-│   ├── components/                      # 공유 UI 컴포넌트
-│   │   │                                # 특정 개념에 속하지 않는 범용 컴포넌트
+│   │   # clients/                       # ≈ clients/ (남의 서비스 호출)
+│   │   #                                # 외부 API 기술 격리
+│   │   #   google-maps.client.ts        # 외부 지도 API
+│   │   #   pg.client.ts                 # 외부 결제 PG
+│   │
+│   ├── components/                      # 공유 UI 컴포넌트 ≈ core-enum
+│   │   │                                # 특정 개념에 속하지 않는 범용 요소
+│   │   │                                # 상태 없음, 순수한 값/UI
+│   │   ├── EmptyState.svelte
 │   │   ├── Header.svelte
 │   │   ├── SegmentedTabs.svelte
 │   │   └── Toast.svelte
 │   │
-│   ├── i18n/                            # 인프라: 다국어
-│   ├── toast/                           # 인프라: 토스트 상태
-│   ├── assets/                          # 인프라: 정적 자원
+│   ├── toast/                           # 횡단 기능 ≈ support/
+│   │   └── index.svelte.ts             # 전역 상태 + 동작 (showToast)
+│   ├── i18n/                            # 횡단 기능 ≈ support/
+│   │   └── index.ts                    # 번역 로직 (t 함수)
+│   ├── assets/                          # 정적 자원
 │   └── index.ts
 │
 ├── app.css
@@ -238,13 +296,24 @@ src/
 
 ### 폴더별 책임 정리
 
-| 폴더 | 레이어 | 책임 |
+| 폴더 | 레이어 | 백엔드 대응 | 책임 |
+|---|---|---|---|
+| `views/` | Presentation | `core-api/` | 페이지 진입점 (popup, options) |
+| `domain/*/` | Business + Implement | `core-domain/domain/` | 개념 패키지 |
+| `storage/` | Data Access | `storage/db-core/` | 우리 데이터 접근, 저장소 기술 격리 |
+| `clients/` | Data Access | `clients/` | 남의 서비스 호출, 외부 API 기술 격리 |
+| `components/` | (공유) | `core-enum/` | 공유 값/UI (상태 없음, 순수) |
+| `toast/`, `i18n/` | (횡단 기능) | `support/` | 횡단 기능 (전역 상태/동작 있음) |
+| `assets/` | (정적 자원) | — | 이미지, 아이콘 등 |
+
+### storage/ vs clients/ 구분 기준
+
+| 구분 | 본질 | 예시 |
 |---|---|---|
-| `popup/`, `options/` | Presentation | 페이지 진입점, 외부 변화에 민감한 영역 |
-| `domain/*/` | Business + Implement | 개념 패키지, 네이밍으로 레이어 구분 |
-| `api/` | Data Access | 외부 자원 접근, 기술 의존성 격리 |
-| `components/` | (공유) | 개념에 속하지 않는 범용 UI 컴포넌트 |
-| `i18n/`, `assets/`, `toast/` | (인프라) | 개념이 아닌 기반 기능 |
+| `storage/` | **우리 데이터** 접근 (기술이 뭐든) | localStorage, 우리 백엔드 API |
+| `clients/` | **남의 서비스** 호출 | Google Maps API, 결제 PG사 SDK |
+
+백엔드에서 `storage/db-core`가 JPA라는 기술을 격리하듯, 프론트엔드에서 `storage/`는 localStorage나 fetch/axios라는 기술을 격리한다. 본질은 **우리 데이터에 접근하는 것**이다.
 
 ### 도구 네이밍 규칙
 
@@ -282,9 +351,9 @@ src/
 ```
 ✅ 허용                           ❌ 금지
 ─────────────────────────────     ─────────────────────────────
-popup → domain/*/index.ts         도구 → service (역류)
-service → 도구                    service → api (건너뛰기)
-도구 → api                        api → 도구 (역류)
+views → domain/*/index.ts         도구 → service (역류)
+service → 도구                    service → storage (건너뛰기)
+도구 → storage                    storage → 도구 (역류)
 도구 → 도구 (같은 개념 내)         service → service (동일 레이어)
 ```
 
@@ -312,9 +381,12 @@ import { loadOrders } from '@/lib/domain/order/order-reader';
 
 | 백엔드 | 프론트엔드 | 설명 |
 |---|---|---|
+| `core-api/` | `views/` | Presentation 모듈 (popup, options) |
 | `core-domain/domain/` | `lib/domain/` | 개념 패키지의 집합 |
 | `domain/accident/` | `domain/order/` | 하나의 개념 패키지 (flat) |
 | `AccidentReportService.java` | `order-service.ts` | Business Layer (네이밍) |
 | `AccidentReportReader.java` | `order-reader.ts` | Implement Layer (네이밍) |
-| `storage/db-core/` | `api/` | Data Access Layer (모듈) |
-| `core-api/controller/` | `popup/`, `options/` | Presentation Layer |
+| `storage/db-core/` | `storage/` | 우리 데이터 접근 (DB ↔ localStorage/HTTP) |
+| `clients/client-aligo/` | `clients/` | 남의 서비스 호출 (Feign ↔ fetch) |
+| `core-enum/` | `components/` | 공유 값/UI (상태 없음, 순수) |
+| `support/` | `toast/`, `i18n/` | 횡단 기능 (전역 상태/동작 있음) |

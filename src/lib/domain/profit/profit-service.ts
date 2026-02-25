@@ -1,4 +1,4 @@
-import { getItem, setItem, STORAGE_KEYS } from '@/lib/api/storage.api';
+import { getItem, setItem, STORAGE_KEYS } from '@/lib/storage/local-storage';
 import { calculateProfit } from './profit-calculator';
 import type { ProfitInput, ProfitResult, ProfitSettings } from './profit.types';
 

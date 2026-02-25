@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Search, Copy, X } from 'lucide-svelte';
-	import EmptyState from './EmptyState.svelte';
+	import EmptyState from '@/lib/components/EmptyState.svelte';
 	import { showToast } from '@/lib/toast/index.svelte';
 	import { t } from '@/lib/i18n/index';
 	import type { Order } from './order.types';

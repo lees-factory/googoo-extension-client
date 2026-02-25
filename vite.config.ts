@@ -15,8 +15,8 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: {
       input: {
-        popup: path.resolve(__dirname, 'popup/index.html'),
-        options: path.resolve(__dirname, 'options/index.html'),
+        popup: path.resolve(__dirname, 'views/popup/index.html'),
+        options: path.resolve(__dirname, 'views/options/index.html'),
         background: path.resolve(__dirname, 'src/background/index.ts'),
       },
       output: {
