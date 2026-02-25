@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { Search, Copy, X } from 'lucide-svelte';
 	import EmptyState from './EmptyState.svelte';
-	import { showToast } from '@/lib/toast.svelte';
-	import { t } from '@/lib/i18n';
-	import type { Order } from '@/lib/types';
+	import { showToast } from '@/lib/toast/index.svelte';
+	import { t } from '@/lib/i18n/index';
+	import type { Order } from '../models/order.types';
 
 	let { orders, onDelete }: { orders: Order[]; onDelete: (id: string) => void } = $props();
 

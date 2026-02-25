@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { TrendingUp, TrendingDown } from 'lucide-svelte';
-	import { t } from '@/lib/i18n';
+	import { t } from '@/lib/i18n/index';
+	import { formatKRW, formatPercent } from '../tools/currency-formatter';
 
 	let {
 		totalCost,
@@ -9,20 +10,6 @@
 	}: { totalCost: number; netProfit: number; profitMargin: number } = $props();
 
 	const isProfitable = $derived(netProfit > 0);
-
-	function formatKRW(num: number) {
-		return new Intl.NumberFormat('ko-KR', {
-			minimumFractionDigits: 0,
-			maximumFractionDigits: 0
-		}).format(num);
-	}
-
-	function formatPercent(num: number) {
-		return new Intl.NumberFormat('ko-KR', {
-			minimumFractionDigits: 1,
-			maximumFractionDigits: 1
-		}).format(num);
-	}
 </script>
 
 <div class="space-y-2">

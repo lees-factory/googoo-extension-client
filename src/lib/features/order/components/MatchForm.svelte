@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Save } from 'lucide-svelte';
-	import { t } from '@/lib/i18n';
+	import { t } from '@/lib/i18n/index';
 
 	let { onSave }: { onSave: (storeOrder: string, supplierOrder: string) => void } = $props();
 

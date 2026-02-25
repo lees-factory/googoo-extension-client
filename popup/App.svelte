@@ -3,13 +3,11 @@
 	import { Package, Calculator } from 'lucide-svelte';
 	import Header from '@/lib/components/Header.svelte';
 	import SegmentedTabs from '@/lib/components/SegmentedTabs.svelte';
-	import MatchForm from '@/lib/components/MatchForm.svelte';
-	import MatchList from '@/lib/components/MatchList.svelte';
-	import ProfitForm from '@/lib/components/ProfitForm.svelte';
-	import ProfitResultCard from '@/lib/components/ProfitResultCard.svelte';
 	import Toast from '@/lib/components/Toast.svelte';
-	import { t } from '@/lib/i18n';
-	import type { Order } from '@/lib/types';
+	import { t } from '@/lib/i18n/index';
+	import { OrderService, MatchForm, MatchList } from '@/lib/features/order';
+	import { ProfitService, ProfitForm, ProfitResultCard } from '@/lib/features/profit';
+	import type { Order } from '@/lib/features/order';
 
 	// ── 탭 ───────────────────────────────────────────────
 	let activeTab = $state<'orders' | 'calculator'>('orders');
@@ -24,47 +22,29 @@
 
 	onMount(() => {
 		_ready = true;
-		const saved = localStorage.getItem('orders');
-		if (saved) {
-			try {
-				orders = JSON.parse(saved);
-			} catch {
-				orders = DEMO_ORDERS;
-			}
-		} else {
-			orders = DEMO_ORDERS;
-		}
+		orders = OrderService.getOrders();
 
-		const savedRate = localStorage.getItem('exchangeRate');
-		const savedFee = localStorage.getItem('platformFee');
-		if (savedRate) exchangeRate = savedRate;
-		if (savedFee) platformFee = savedFee;
+		const settings = ProfitService.loadSettings();
+		exchangeRate = settings.exchangeRate;
+		platformFee = settings.platformFee;
 	});
 
 	$effect(() => {
-		const snapshot = JSON.stringify(orders);
-		if (_ready) localStorage.setItem('orders', snapshot);
+		if (_ready) OrderService.persistOrders(orders);
 	});
 
 	$effect(() => {
 		if (_ready) {
-			localStorage.setItem('exchangeRate', exchangeRate);
-			localStorage.setItem('platformFee', platformFee);
+			ProfitService.saveSettings({ exchangeRate, platformFee });
 		}
 	});
 
 	function handleSaveOrder(storeOrder: string, supplierOrder: string) {
-		const newOrder: Order = {
-			id: Date.now().toString(),
-			storeOrderNumber: storeOrder,
-			supplierOrderNumber: supplierOrder,
-			timestamp: Date.now()
-		};
-		orders = [newOrder, ...orders];
+		orders = OrderService.addOrder(orders, storeOrder, supplierOrder);
 	}
 
 	function handleDeleteOrder(id: string) {
-		orders = orders.filter((o) => o.id !== id);
+		orders = OrderService.deleteOrder(orders, id);
 	}
 
 	// ── 수익 계산기 ───────────────────────────────────────
@@ -75,35 +55,14 @@
 	let sellingPrice = $state('');
 
 	const calc = $derived.by(() => {
-		const cost = parseFloat(productCost) || 0;
-		const shipping = parseFloat(shippingCost) || 0;
-		const rate = parseFloat(exchangeRate) || 1;
-		const fee = parseFloat(platformFee) || 0;
-		const selling = parseFloat(sellingPrice) || 0;
-
-		const totalCost = (cost + shipping) * rate;
-		const platformFeeAmount = (selling * fee) / 100;
-		const netProfit = selling - totalCost - platformFeeAmount;
-		const profitMargin = selling > 0 ? (netProfit / selling) * 100 : 0;
-
-		return { totalCost, netProfit, profitMargin };
+		return ProfitService.compute({
+			productCost: parseFloat(productCost) || 0,
+			shippingCost: parseFloat(shippingCost) || 0,
+			exchangeRate: parseFloat(exchangeRate) || 1,
+			platformFee: parseFloat(platformFee) || 0,
+			sellingPrice: parseFloat(sellingPrice) || 0
+		});
 	});
-
-	// ── 데모 데이터 ───────────────────────────────────────
-	const DEMO_ORDERS: Order[] = [
-		{
-			id: '1',
-			storeOrderNumber: 'KR20260220001',
-			supplierOrderNumber: 'AE8402618375930',
-			timestamp: Date.now() - 86400000
-		},
-		{
-			id: '2',
-			storeOrderNumber: 'KR20260220002',
-			supplierOrderNumber: 'AE8402618375931',
-			timestamp: Date.now() - 172800000
-		}
-	];
 </script>
 
 <div class="w-[400px] overflow-hidden rounded-xl bg-white shadow-lg">

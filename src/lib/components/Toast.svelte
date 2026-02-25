@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { toastState } from '@/lib/toast.svelte';
+	import { toastState } from '@/lib/toast/index.svelte';
 </script>
 
 {#if toastState.visible}

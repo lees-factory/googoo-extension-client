@@ -2,48 +2,32 @@
 	import { onMount } from 'svelte';
 	import { Settings, Download, Upload, Save } from 'lucide-svelte';
 	import Toast from '@/lib/components/Toast.svelte';
-	import { showToast } from '@/lib/toast.svelte';
-	import { t } from '@/lib/i18n';
-	import type { Order } from '@/lib/types';
+	import { showToast } from '@/lib/toast/index.svelte';
+	import { t } from '@/lib/i18n/index';
+	import { OrderService } from '@/lib/features/order';
+	import { ProfitService } from '@/lib/features/profit';
 
 	let exchangeRate = $state('1430');
 	let platformFee = $state('10');
 
 	onMount(() => {
-		const savedRate = localStorage.getItem('exchangeRate');
-		const savedFee = localStorage.getItem('platformFee');
-		if (savedRate) exchangeRate = savedRate;
-		if (savedFee) platformFee = savedFee;
+		const settings = ProfitService.loadSettings();
+		exchangeRate = settings.exchangeRate;
+		platformFee = settings.platformFee;
 	});
 
 	function handleSaveSettings() {
-		localStorage.setItem('exchangeRate', exchangeRate);
-		localStorage.setItem('platformFee', platformFee);
+		ProfitService.saveSettings({ exchangeRate, platformFee });
 		showToast(t('settingsToastSaved'));
 	}
 
 	function handleExportCSV() {
-		const raw = localStorage.getItem('orders');
-		if (!raw) {
+		const orders = OrderService.getOrders();
+		if (orders.length === 0) {
 			showToast(t('settingsToastNoOrders'));
 			return;
 		}
-
-		const orders: Order[] = JSON.parse(raw);
-		const rows = [
-			[t('ordersStoreLabel'), t('ordersSupplierLabel'), t('ordersTimestampLabel')].join(','),
-			...orders.map((o) =>
-				[o.storeOrderNumber, o.supplierOrderNumber, new Date(o.timestamp).toLocaleDateString()].join(
-					','
-				)
-			)
-		].join('\n');
-
-		const blob = new Blob(['\uFEFF' + rows], { type: 'text/csv;charset=utf-8;' });
-		const link = document.createElement('a');
-		link.href = URL.createObjectURL(blob);
-		link.download = `orders_export_${Date.now()}.csv`;
-		link.click();
+		OrderService.exportOrdersCSV(orders);
 		showToast(t('settingsToastExported'));
 	}
 
@@ -56,23 +40,11 @@
 		reader.onload = (event) => {
 			try {
 				const text = event.target?.result as string;
-				const importedOrders: Order[] = text
-					.split('\n')
-					.slice(1)
-					.filter((line) => line.trim())
-					.map((line, index) => {
-						const [storeOrderNumber, supplierOrderNumber] = line.split(',');
-						return {
-							id: `imported-${Date.now()}-${index}`,
-							storeOrderNumber: storeOrderNumber.trim(),
-							supplierOrderNumber: supplierOrderNumber.trim(),
-							timestamp: Date.now()
-						};
-					});
-
-				const existing: Order[] = JSON.parse(localStorage.getItem('orders') || '[]');
-				localStorage.setItem('orders', JSON.stringify([...importedOrders, ...existing]));
-				showToast(t('settingsToastImported', String(importedOrders.length)));
+				const existingOrders = OrderService.getOrders();
+				const merged = OrderService.importOrdersCSV(text, existingOrders);
+				OrderService.persistOrders(merged);
+				const importedCount = merged.length - existingOrders.length;
+				showToast(t('settingsToastImported', String(importedCount)));
 			} catch {
 				showToast(t('settingsToastImportError'));
 			}
