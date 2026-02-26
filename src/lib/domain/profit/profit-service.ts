@@ -1,17 +1,14 @@
-import { getItem, setItem, STORAGE_KEYS } from '@/lib/storage/local-storage';
 import { calculateProfit } from './profit-calculator';
+import { readSettings } from './profit-reader';
+import { writeSettings } from './profit-writer';
 import type { ProfitInput, ProfitResult, ProfitSettings } from './profit.types';
 
 export function loadSettings(): ProfitSettings {
-	return {
-		exchangeRate: getItem(STORAGE_KEYS.EXCHANGE_RATE) ?? '1430',
-		platformFee: getItem(STORAGE_KEYS.PLATFORM_FEE) ?? '10'
-	};
+	return readSettings();
 }
 
 export function saveSettings(settings: ProfitSettings): void {
-	setItem(STORAGE_KEYS.EXCHANGE_RATE, settings.exchangeRate);
-	setItem(STORAGE_KEYS.PLATFORM_FEE, settings.platformFee);
+	writeSettings(settings);
 }
 
 export function compute(input: ProfitInput): ProfitResult {
